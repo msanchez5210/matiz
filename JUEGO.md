@@ -62,7 +62,10 @@ Cuenta grande **3 → 2 → 1**, de 0,75 s cada número. Después empieza el tie
 
 ### 2.5 Partida
 
-- **Arriba:** segundos restantes en grande, botón de pausa y una barra que se va vaciando.
+- **Arriba:** segundos restantes en grande, botón de silenciar música, botón de pausa y una barra que se va vaciando.
+- **Música:** suena una pista electrónica suave (112 BPM, acordes Am7 – Fmaj7 – Cmaj7 – G7 con arpegio, bajo y percusión) desde que acaba la cuenta atrás. En los **últimos 10 segundos** el ritmo se acelera. Se para con la pausa y se apaga con un fundido al terminar o salir.
+  - Es una composición **original generada en el navegador con Web Audio**: no hay archivos de audio ni música de terceros, así que se publica como **dominio público (CC0)**.
+  - Se puede silenciar con el botón del altavoz o con la tecla **M**; la preferencia se recuerda en el dispositivo (`matiz-mute`).
 - **Pregunta:** «¿Qué color es este?» y el nombre del color objetivo en grande (con una pequeña animación de entrada).
 - **Opciones:** 3 tiras verticales (como las guías Pantone), cada una con 3 muestras, en total **9 opciones**. Una es correcta y las otras 8 son colores Pantone reales elegidos al azar.
 - Cada clic cuenta como respuesta: **un solo intento por color**. Se acierte o no, se pasa directamente al color siguiente.
