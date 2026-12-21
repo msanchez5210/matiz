@@ -173,7 +173,11 @@ const seg=(a,b)=>ease(clamp((S-a)/(b-a)));
 /* ---------- Galería infinita ---------- */
 const stage=$("#stage"),G=6,moved=new Map();
 let cw,ch,cols,rows,cards=[],offX=0,offY=0,vX=0,vY=0,mx=-9999,my=-9999,drag=false,lx=0,ly=0,mvx=0,mvy=0,dtX=0,dtY=0,drX=0,drY=0;
+let bW=0,bH=0;
 function build(){
+  if(innerWidth===bW&&innerHeight===bH&&cards.length)return;
+  bW=innerWidth;bH=innerHeight;
+  for(const o of cards)if(o.key)moved.set(o.key,{px:o.px,py:o.py,rot:o.rot});
   stage.innerHTML="";cards=[];
   const n=Math.max(3,Math.round(innerWidth/190));
   cw=innerWidth/n;ch=cw*1.25;
