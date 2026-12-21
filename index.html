@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matiz 60</title>
-<meta name="description" content="Pantalla de inicio de un juego web de colores: una galería infinita de tarjetas tipo Pantone que se desplaza con el cursor. Al hacer scroll sube desde abajo una gran tarjeta Pantone cuyo color cambia sin parar, con el título, una breve explicación y un botón para empezar. Fondo blanco, tipografía de palo seco y esquinas rectas.">
+<meta name="description" content="Pantalla de inicio de un juego web de colores: una galería infinita de tarjetas tipo Pantone que se apartan al pasar el cursor. Al hacer scroll sube desde abajo una gran tarjeta Pantone cuyo color cambia sin parar, con el título, una breve explicación y un botón para empezar. Fondo blanco, tipografía de palo seco y esquinas rectas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
@@ -171,7 +171,7 @@ let S=0,T=0;
 const seg=(a,b)=>ease(clamp((S-a)/(b-a)));
 
 /* ---------- Galería infinita ---------- */
-const stage=$("#stage"),G=6,DRIFT=150;
+const stage=$("#stage"),G=6,moved=new Map();
 let cw,ch,cols,rows,cards=[],offX=0,offY=0,vX=0,vY=0,mx=-9999,my=-9999,drag=false,lx=0,ly=0,mvx=0,mvy=0,dtX=0,dtY=0,drX=0,drY=0;
 function build(){
   stage.innerHTML="";cards=[];
@@ -189,17 +189,18 @@ function build(){
 function frame(){
   if(document.body.classList.contains("playing")){requestAnimationFrame(frame);return}
   if(!drag){offX+=vX;offY+=vY;vX*=.94;vY*=.94}
-  drX+=(dtX-drX)*.08;drY+=(dtY-drY)*.08;
-  const camX=offX+drX,camY=offY+drY;
+  const camX=offX,camY=offY;
   const sx=((camX%cw)+cw)%cw,sy=((camY%ch)+ch)%ch,bc=Math.floor(camX/cw),br=Math.floor(camY/ch),R=cw*.95;
   mvx*=.86;mvy*=.86;
   const spd=Math.min(1,Math.hypot(mvx,mvy)/14);
   for(const o of cards){
     const x=o.c*cw-sx-cw,y=o.r*ch-sy-ch,ix=bc+o.c-1,iy=br+o.r-1,key=ix+","+iy;
     if(key!==o.key){
+      if(o.key)moved.set(o.key,{px:o.px,py:o.py,rot:o.rot});
       o.key=key;const p=gen(ix,iy),h=hash(ix*3+1,iy*7+2);
       o.bg.style.background=p[2];o.k.textContent=p[0];o.n.textContent=p[1];
-      o.px=o.py=o.pvx=o.pvy=o.rot=o.vr=0;
+      const m=moved.get(key);
+      o.px=m?m.px:0;o.py=m?m.py:0;o.rot=m?m.rot:0;o.pvx=o.pvy=o.vr=0;
       o.jx=((h&255)/255-.5)*cw*.28;o.jy=(((h>>>8)&255)/255-.5)*ch*.28;
       o.jr=(((h>>>16)&255)/255-.5)*20;o.js=.94+((h>>>24)/255)*.14;o.jz=h%60;
     }
@@ -237,16 +238,15 @@ let ty0=0;
 addEventListener("touchstart",e=>{ty0=e.touches[0].clientY},{passive:true});
 addEventListener("touchmove",e=>{if(document.body.classList.contains("playing"))return;e.preventDefault();const y=e.touches[0].clientY;T=clamp(T+(ty0-y)*.0022);ty0=y},{passive:false});
 
-/* ---------- Cursor: parallax suave + arrastre con inercia ---------- */
+/* ---------- Cursor: empuje de tarjetas + arrastre con inercia ---------- */
 addEventListener("pointermove",e=>{
   if(e.pointerType==="touch")return;
   mx=e.clientX;my=e.clientY;mvx=e.movementX;mvy=e.movementY;
-  dtX=clamp((e.clientX/innerWidth)*2-1,-1,1)*DRIFT;dtY=clamp((e.clientY/innerHeight)*2-1,-1,1)*DRIFT;
   if(drag){vX=-(e.clientX-lx);vY=-(e.clientY-ly);offX+=vX;offY+=vY;lx=e.clientX;ly=e.clientY}
 });
 stage.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;drag=true;lx=e.clientX;ly=e.clientY});
 addEventListener("pointerup",()=>{drag=false});
-document.addEventListener("pointerleave",()=>{mx=my=-9999;dtX=dtY=0});
+document.addEventListener("pointerleave",()=>{mx=my=-9999});
 
 /* ---------- Parte superior de la tarjeta: color que cambia sin parar ---------- */
 const blk=$("#blk"),tcode=$("#tcode"),tname=$("#tname");let ti=3;

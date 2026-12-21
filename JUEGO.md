@@ -28,7 +28,7 @@ Inicio (galería) → Tarjeta con instrucciones → Alias → Cuenta atrás → 
 ### 2.1 Inicio: galería infinita
 
 - Fondo con una cuadrícula infinita de tarjetas tipo Pantone, giradas y desplazadas ligeramente al azar.
-- **Ratón:** el fondo se mueve un poco siguiendo el cursor (*parallax*). Al pasar el cursor rápido, las tarjetas cercanas se apartan y giran, frenan poco a poco y se quedan donde terminan (no vuelven a su posición original).
+- **Ratón:** mover el cursor no desplaza la galería (solo se desplaza al arrastrar). Al pasar el cursor rápido, las tarjetas cercanas se apartan y giran, frenan poco a poco y se quedan donde terminan. La posición de cada tarjeta se guarda por casilla, así que se mantiene aunque la galería se arrastre fuera de pantalla y vuelva.
 - **Arrastrar:** la galería se desplaza en cualquier dirección y sigue moviéndose un poco por inercia.
 - Los colores siempre son los mismos para cada posición (no cambian al volver a un sitio). Más o menos el 22 % son colores Pantone reales; el resto son colores generados con un código y un nombre inventados al estilo Pantone (por ejemplo, *Dusty Cobalt*).
 - Abajo aparece el aviso **«Haz scroll ↓»**.
@@ -187,7 +187,6 @@ En el `<script>` de `index.html`:
 | `COLS`, `ROWS` | Tiras y muestras por tira durante la partida | `3`, `3` |
 | `P` | Lista de colores: `[código, nombre, hex]` | 38 colores |
 | `DARK` | Posiciones en `P` de los colores de fondo del alias | `[9,11,12,15,8,32,28]` |
-| `DRIFT` | Cuánto se mueve la galería con el cursor (px) | `150` |
 
 ---
 
