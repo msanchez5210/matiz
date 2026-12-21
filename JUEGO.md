@@ -28,7 +28,7 @@ Inicio (galería) → Tarjeta con instrucciones → Alias → Cuenta atrás → 
 ### 2.1 Inicio: galería infinita
 
 - Fondo con una cuadrícula infinita de tarjetas tipo Pantone, giradas y desplazadas ligeramente al azar.
-- **Ratón:** el fondo se mueve un poco siguiendo el cursor (*parallax*). Al pasar el cursor rápido, las tarjetas cercanas se apartan y giran, y después vuelven a su sitio.
+- **Ratón:** el fondo se mueve un poco siguiendo el cursor (*parallax*). Al pasar el cursor rápido, las tarjetas cercanas se apartan y giran, frenan poco a poco y se quedan donde terminan (no vuelven a su posición original).
 - **Arrastrar:** la galería se desplaza en cualquier dirección y sigue moviéndose un poco por inercia.
 - Los colores siempre son los mismos para cada posición (no cambian al volver a un sitio). Más o menos el 22 % son colores Pantone reales; el resto son colores generados con un código y un nombre inventados al estilo Pantone (por ejemplo, *Dusty Cobalt*).
 - Abajo aparece el aviso **«Haz scroll ↓»**.

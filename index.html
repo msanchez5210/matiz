@@ -156,6 +156,7 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const hash=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16))>>>0};
 /* Color generado: cualquier tono, con código y nombre al estilo Pantone */
 function mk(h,s,l,r){
+  r>>>=0;
   const f=TH.filter(t=>t<=(h+15)%360).length;
   const LL=clamp(Math.round(11+(1-l/100)*8),11,19);
   return[`${LL}-${DIG[f]}${String(r%1000).padStart(3,"0")}`,MOD[r%MOD.length]+" "+NOUN[f][(r>>>5)%4],`hsl(${h} ${s}% ${l}%)`];
@@ -208,7 +209,7 @@ function frame(){
       o.pvx+=(dx/d)*f*spd*3+mvx*f*.12;o.pvy+=(dy/d)*f*spd*3+mvy*f*.12;
       o.vr+=((dx*mvy-dy*mvx)/d)*f*.03;
     }
-    o.pvx=(o.pvx-o.px*.0025)*.93;o.pvy=(o.pvy-o.py*.0025)*.93;o.vr=(o.vr-o.rot*.0025)*.93;
+    o.pvx*=.93;o.pvy*=.93;o.vr*=.93;
     o.px+=o.pvx;o.py+=o.pvy;o.rot+=o.vr;
     o.el.style.transform=`translate3d(${x-cw*.06+o.jx+o.px}px,${y-ch*.06+o.jy+o.py}px,0) rotate(${o.jr+o.rot}deg) scale(${o.js})`;
     o.el.style.zIndex=o.jz+Math.min(80,Math.round(Math.hypot(o.px,o.py)));
