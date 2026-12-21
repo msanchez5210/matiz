@@ -76,6 +76,7 @@ Cuenta grande **3 → 2 → 1**, de 0,75 s cada número. Después empieza el tie
 - Se activa con el botón de pausa, la tecla **Esc** o al cambiar de pestaña o minimizar el navegador.
 - El tiempo se detiene.
 - Pantalla **«En pausa»** con el aviso *«Si sales, no se guardará tu puntuación.»*
+- **Volumen de la música:** control deslizante de 0 % a 100 % (pasos de 5 %, 70 % por defecto) con el porcentaje visible. El nuevo nivel se aplica al reanudar, se recuerda en el dispositivo (`matiz-vol`) y, si la música estaba silenciada, subir el volumen la vuelve a activar. Silenciar con el altavoz o la tecla **M** pone el control a 0 %.
 - Botones: **Reanudar** y **Salir del juego** (vuelve al inicio sin guardar).
 
 ### 2.7 Resultados y ranking

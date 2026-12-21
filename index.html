@@ -77,6 +77,10 @@ button:hover{background:#fff;color:var(--ink);transform:translateY(-3px)}
 #pause.show,#cd.show{opacity:1;pointer-events:auto}
 #pause h3{font-size:clamp(40px,8vw,88px);letter-spacing:-.04em;font-weight:600}
 #cd{font-size:clamp(120px,30vw,320px);font-weight:600;letter-spacing:-.05em}
+.vol{display:flex;flex-direction:column;gap:10px;width:min(340px,100%);padding:14px 16px;background:var(--lab);text-align:left}
+.vol label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.vol output{font-variant-numeric:tabular-nums}
+#volR{width:100%;accent-color:var(--ink);cursor:pointer}
 .ei{width:min(1180px,100%);margin:0 auto;padding:clamp(20px,4vh,48px) clamp(16px,4vw,32px);display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:clamp(24px,4vw,56px);align-items:start}
 @media(max-width:899px){.ei{grid-template-columns:1fr}}
 @media(min-width:900px){.el{position:sticky;top:clamp(20px,4vh,48px)}}
@@ -129,7 +133,7 @@ button:hover{background:#fff;color:var(--ink);transform:translateY(-3px)}
   <div id="tbar"></div>
   <div id="gt"><small><span>¿Qué color es este?</span></small><h2 id="gname"></h2></div>
   <div id="gcols"></div>
-  <div id="pause"><h3>En pausa</h3><p>Si sales, no se guardará tu puntuación.</p><div class="row"><button id="resume">Reanudar</button><button id="quit" class="alt">Salir del juego</button></div></div>
+  <div id="pause"><h3>En pausa</h3><p>Si sales, no se guardará tu puntuación.</p><div class="vol"><label for="volR">Volumen de la música <output id="volV" for="volR">70%</output></label><input id="volR" type="range" min="0" max="100" step="5" value="70"></div><div class="row"><button id="resume">Reanudar</button><button id="quit" class="alt">Salir del juego</button></div></div>
   <div id="cd"></div>
 </section>
 
@@ -265,8 +269,8 @@ const timeout=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
 const Music=(()=>{
   const BPM=112,VOL=.7,CH=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]],ARP=[0,1,2,3,2,1,2,3];
   const hz=m=>440*Math.pow(2,(m-69)/12);
-  let ac=null,out=null,noise=null,timer=0,step=0,next=0,on=false,fast=false,gen=0,muted=false;
-  try{muted=localStorage.getItem("matiz-mute")==="1"}catch(e){}
+  let ac=null,out=null,noise=null,timer=0,step=0,next=0,on=false,fast=false,gen=0,muted=false,vol=70;
+  try{muted=localStorage.getItem("matiz-mute")==="1";const v=parseInt(localStorage.getItem("matiz-vol"),10);if(v>=0&&v<=100)vol=v}catch(e){}
   function init(){
     if(ac)return ac;
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
@@ -291,7 +295,7 @@ const Music=(()=>{
       next+=spb;step++;
     }
   }
-  const level=()=>on&&!muted?VOL:0;
+  const level=()=>on&&!muted?VOL*vol/70:0;
   const fadeTo=(v,d)=>{const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+d)};
   return{
     unlock(){if(init()&&ac.state!=="running")ac.resume()},
@@ -307,12 +311,23 @@ const Music=(()=>{
     },
     setFast(v){fast=v},
     get muted(){return muted},
+    get volume(){return vol},
+    setVolume(v){
+      vol=Math.max(0,Math.min(100,Math.round(v)));try{localStorage.setItem("matiz-vol",String(vol))}catch(e){}
+      if(vol>0&&muted){muted=false;try{localStorage.setItem("matiz-mute","0")}catch(e){}}
+      // El contexto está suspendido en pausa: fijar el valor directamente para que suene al reanudar.
+      if(ac){out.gain.cancelScheduledValues(ac.currentTime);out.gain.value=level()}
+    },
     toggleMute(){muted=!muted;try{localStorage.setItem("matiz-mute",muted?"1":"0")}catch(e){}if(ac)fadeTo(level(),.15);return muted}
   };
 })();
 const muteBtn=$("#muteBtn");
 const syncMute=()=>{muteBtn.setAttribute("aria-pressed",String(Music.muted));muteBtn.setAttribute("aria-label",Music.muted?"Activar música":"Silenciar música")};
 syncMute();
+const volR=$("#volR"),volV=$("#volV");
+const syncVol=()=>{const v=Music.muted?0:Music.volume;volR.value=v;volV.textContent=v+"%";volR.setAttribute("aria-valuetext",v+"%")};
+syncVol();
+volR.addEventListener("input",()=>{Music.setVolume(+volR.value);volV.textContent=volR.value+"%";volR.setAttribute("aria-valuetext",volR.value+"%");syncMute()});
 
 /* Columnas de muestras, como las tiras Pantone */
 const gcols=$("#gcols"),sws=[];
@@ -439,8 +454,8 @@ $("#start").addEventListener("click",begin);
 inp.addEventListener("keydown",e=>{if(e.key==="Enter")begin()});
 
 $("#pauseBtn").addEventListener("click",()=>setPause(true));
-muteBtn.addEventListener("click",()=>{Music.toggleMute();syncMute()});
-addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&e.target.tagName!=="INPUT"&&game.classList.contains("show")){Music.toggleMute();syncMute()}});
+muteBtn.addEventListener("click",()=>{Music.toggleMute();syncMute();syncVol()});
+addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&e.target.tagName!=="INPUT"&&game.classList.contains("show")){Music.toggleMute();syncMute();syncVol()}});
 $("#resume").addEventListener("click",()=>setPause(false));
 $("#quit").addEventListener("click",goHome);
 $("#b1").addEventListener("click",()=>{mode==="end"?begin():endS.classList.remove("show")});
