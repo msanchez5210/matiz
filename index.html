@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Matiz 60</title>
-<meta name="description" content="Pantalla de inicio de un juego web de colores: una galería infinita de tarjetas tipo Pantone que se desplaza con el cursor. Al hacer scroll sube desde abajo una gran tarjeta Pantone cuyo color cambia sin parar, con el título, una breve explicación y un botón para empezar. Fondo blanco, tipografía de palo seco y esquinas rectas.">
+<meta name="description" content="Pantalla de inicio de un juego web de colores: una galería infinita de tarjetas tipo Pantone que se apartan al pasar el cursor. Al hacer scroll sube desde abajo una gran tarjeta Pantone cuyo color cambia sin parar, con el título, una breve explicación y un botón para empezar. Fondo blanco, tipografía de palo seco y esquinas rectas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&display=swap" rel="stylesheet">
@@ -50,6 +50,9 @@ button:hover{background:#fff;color:var(--ink);transform:translateY(-3px)}
 .alt:hover{background:var(--ink);color:#fff}
 .sm{width:48px;height:48px;padding:0;display:flex;align-items:center;justify-content:center}
 .sm svg{width:20px;height:20px;fill:currentColor}
+.ghb{display:flex;gap:8px}
+#muteBtn .off,#muteBtn[aria-pressed="true"] .on{display:none}
+#muteBtn[aria-pressed="true"] .off{display:block}
 #game,#end{position:fixed;inset:0;z-index:50;background:#fff;opacity:0;pointer-events:none;transition:opacity .6s var(--e)}
 #game{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #end{overflow:auto}
@@ -74,6 +77,10 @@ button:hover{background:#fff;color:var(--ink);transform:translateY(-3px)}
 #pause.show,#cd.show{opacity:1;pointer-events:auto}
 #pause h3{font-size:clamp(40px,8vw,88px);letter-spacing:-.04em;font-weight:600}
 #cd{font-size:clamp(120px,30vw,320px);font-weight:600;letter-spacing:-.05em}
+.vol{display:flex;flex-direction:column;gap:10px;width:min(340px,100%);padding:14px 16px;background:var(--lab);text-align:left}
+.vol label{display:flex;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.vol output{font-variant-numeric:tabular-nums}
+#volR{width:100%;accent-color:var(--ink);cursor:pointer}
 .ei{width:min(1180px,100%);margin:0 auto;padding:clamp(20px,4vh,48px) clamp(16px,4vw,32px);display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:clamp(24px,4vw,56px);align-items:start}
 @media(max-width:899px){.ei{grid-template-columns:1fr}}
 @media(min-width:900px){.el{position:sticky;top:clamp(20px,4vh,48px)}}
@@ -122,11 +129,11 @@ button:hover{background:#fff;color:var(--ink);transform:translateY(-3px)}
 </div>
 
 <section id="game">
-  <div id="gh"><div class="tm" id="gtm">60</div><button id="pauseBtn" class="sm" aria-label="Pausa"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14"/><rect x="12" y="3" width="4" height="14"/></svg></button></div>
+  <div id="gh"><div class="tm" id="gtm">60</div><div class="ghb"><button id="muteBtn" class="sm" aria-label="Silenciar música" aria-pressed="false"><svg class="on" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2z"/><path d="M13.5 6.5a5 5 0 0 1 0 7M15.5 4a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><svg class="off" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h4l5-4v14l-5-4H2z"/><path d="M13 7l5 6M18 7l-5 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button id="pauseBtn" class="sm" aria-label="Pausa"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4" height="14"/><rect x="12" y="3" width="4" height="14"/></svg></button></div></div>
   <div id="tbar"></div>
   <div id="gt"><small><span>¿Qué color es este?</span></small><h2 id="gname"></h2></div>
   <div id="gcols"></div>
-  <div id="pause"><h3>En pausa</h3><p>Si sales, no se guardará tu puntuación.</p><div class="row"><button id="resume">Reanudar</button><button id="quit" class="alt">Salir del juego</button></div></div>
+  <div id="pause"><h3>En pausa</h3><p>Si sales, no se guardará tu puntuación.</p><div class="vol"><label for="volR">Volumen de la música <output id="volV" for="volR">70%</output></label><input id="volR" type="range" min="0" max="100" step="5" value="70"></div><div class="row"><button id="resume">Reanudar</button><button id="quit" class="alt">Salir del juego</button></div></div>
   <div id="cd"></div>
 </section>
 
@@ -149,6 +156,7 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const hash=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16))>>>0};
 /* Color generado: cualquier tono, con código y nombre al estilo Pantone */
 function mk(h,s,l,r){
+  r>>>=0;
   const f=TH.filter(t=>t<=(h+15)%360).length;
   const LL=clamp(Math.round(11+(1-l/100)*8),11,19);
   return[`${LL}-${DIG[f]}${String(r%1000).padStart(3,"0")}`,MOD[r%MOD.length]+" "+NOUN[f][(r>>>5)%4],`hsl(${h} ${s}% ${l}%)`];
@@ -163,9 +171,13 @@ let S=0,T=0;
 const seg=(a,b)=>ease(clamp((S-a)/(b-a)));
 
 /* ---------- Galería infinita ---------- */
-const stage=$("#stage"),G=6,DRIFT=150;
+const stage=$("#stage"),G=6,moved=new Map();
 let cw,ch,cols,rows,cards=[],offX=0,offY=0,vX=0,vY=0,mx=-9999,my=-9999,drag=false,lx=0,ly=0,mvx=0,mvy=0,dtX=0,dtY=0,drX=0,drY=0;
+let bW=0,bH=0;
 function build(){
+  if(innerWidth===bW&&innerHeight===bH&&cards.length)return;
+  bW=innerWidth;bH=innerHeight;
+  for(const o of cards)if(o.key)moved.set(o.key,{px:o.px,py:o.py,rot:o.rot});
   stage.innerHTML="";cards=[];
   const n=Math.max(3,Math.round(innerWidth/190));
   cw=innerWidth/n;ch=cw*1.25;
@@ -181,17 +193,18 @@ function build(){
 function frame(){
   if(document.body.classList.contains("playing")){requestAnimationFrame(frame);return}
   if(!drag){offX+=vX;offY+=vY;vX*=.94;vY*=.94}
-  drX+=(dtX-drX)*.08;drY+=(dtY-drY)*.08;
-  const camX=offX+drX,camY=offY+drY;
+  const camX=offX,camY=offY;
   const sx=((camX%cw)+cw)%cw,sy=((camY%ch)+ch)%ch,bc=Math.floor(camX/cw),br=Math.floor(camY/ch),R=cw*.95;
   mvx*=.86;mvy*=.86;
   const spd=Math.min(1,Math.hypot(mvx,mvy)/14);
   for(const o of cards){
     const x=o.c*cw-sx-cw,y=o.r*ch-sy-ch,ix=bc+o.c-1,iy=br+o.r-1,key=ix+","+iy;
     if(key!==o.key){
+      if(o.key)moved.set(o.key,{px:o.px,py:o.py,rot:o.rot});
       o.key=key;const p=gen(ix,iy),h=hash(ix*3+1,iy*7+2);
       o.bg.style.background=p[2];o.k.textContent=p[0];o.n.textContent=p[1];
-      o.px=o.py=o.pvx=o.pvy=o.rot=o.vr=0;
+      const m=moved.get(key);
+      o.px=m?m.px:0;o.py=m?m.py:0;o.rot=m?m.rot:0;o.pvx=o.pvy=o.vr=0;
       o.jx=((h&255)/255-.5)*cw*.28;o.jy=(((h>>>8)&255)/255-.5)*ch*.28;
       o.jr=(((h>>>16)&255)/255-.5)*20;o.js=.94+((h>>>24)/255)*.14;o.jz=h%60;
     }
@@ -201,7 +214,7 @@ function frame(){
       o.pvx+=(dx/d)*f*spd*3+mvx*f*.12;o.pvy+=(dy/d)*f*spd*3+mvy*f*.12;
       o.vr+=((dx*mvy-dy*mvx)/d)*f*.03;
     }
-    o.pvx=(o.pvx-o.px*.0025)*.93;o.pvy=(o.pvy-o.py*.0025)*.93;o.vr=(o.vr-o.rot*.0025)*.93;
+    o.pvx*=.93;o.pvy*=.93;o.vr*=.93;
     o.px+=o.pvx;o.py+=o.pvy;o.rot+=o.vr;
     o.el.style.transform=`translate3d(${x-cw*.06+o.jx+o.px}px,${y-ch*.06+o.jy+o.py}px,0) rotate(${o.jr+o.rot}deg) scale(${o.js})`;
     o.el.style.zIndex=o.jz+Math.min(80,Math.round(Math.hypot(o.px,o.py)));
@@ -229,16 +242,15 @@ let ty0=0;
 addEventListener("touchstart",e=>{ty0=e.touches[0].clientY},{passive:true});
 addEventListener("touchmove",e=>{if(document.body.classList.contains("playing"))return;e.preventDefault();const y=e.touches[0].clientY;T=clamp(T+(ty0-y)*.0022);ty0=y},{passive:false});
 
-/* ---------- Cursor: parallax suave + arrastre con inercia ---------- */
+/* ---------- Cursor: empuje de tarjetas + arrastre con inercia ---------- */
 addEventListener("pointermove",e=>{
   if(e.pointerType==="touch")return;
   mx=e.clientX;my=e.clientY;mvx=e.movementX;mvy=e.movementY;
-  dtX=clamp((e.clientX/innerWidth)*2-1,-1,1)*DRIFT;dtY=clamp((e.clientY/innerHeight)*2-1,-1,1)*DRIFT;
   if(drag){vX=-(e.clientX-lx);vY=-(e.clientY-ly);offX+=vX;offY+=vY;lx=e.clientX;ly=e.clientY}
 });
 stage.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;drag=true;lx=e.clientX;ly=e.clientY});
 addEventListener("pointerup",()=>{drag=false});
-document.addEventListener("pointerleave",()=>{mx=my=-9999;dtX=dtY=0});
+document.addEventListener("pointerleave",()=>{mx=my=-9999});
 
 /* ---------- Parte superior de la tarjeta: color que cambia sin parar ---------- */
 const blk=$("#blk"),tcode=$("#tcode"),tname=$("#tname");let ti=3;
@@ -257,6 +269,70 @@ let alias="",playing=false,paused=false,left=DUR,lastT=0,score=0,tgt=-1,raf2=0,o
 try{inp.value=localStorage.getItem("matiz-alias")||""}catch(e){}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const timeout=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
+
+/* ---------- Música: banda sonora original generada con Web Audio (sin archivos, dominio público CC0) ---------- */
+const Music=(()=>{
+  const BPM=112,VOL=.7,CH=[[57,60,64,67],[53,57,60,64],[48,52,55,59],[55,59,62,65]],ARP=[0,1,2,3,2,1,2,3];
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  let ac=null,out=null,noise=null,timer=0,step=0,next=0,on=false,fast=false,gen=0,muted=false,vol=70;
+  try{muted=localStorage.getItem("matiz-mute")==="1";const v=parseInt(localStorage.getItem("matiz-vol"),10);if(v>=0&&v<=100)vol=v}catch(e){}
+  function init(){
+    if(ac)return ac;
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    ac=new AC();out=ac.createGain();out.gain.value=0;
+    const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4500;out.connect(lp);lp.connect(ac.destination);
+    noise=ac.createBuffer(1,ac.sampleRate*.1,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    return ac;
+  }
+  function env(node,t,vol,dur){const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);node.connect(g);g.connect(out);return g}
+  function tone(f,t,dur,type,vol){const o=ac.createOscillator();o.type=type;o.frequency.value=f;env(o,t,vol,dur);o.start(t);o.stop(t+dur+.05)}
+  function kick(t){const o=ac.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);env(o,t,.45,.25);o.start(t);o.stop(t+.3)}
+  function hat(t,v){const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=noise;f.type="highpass";f.frequency.value=7000;s.connect(f);env(f,t,v,.05);s.start(t)}
+  function sched(){
+    const spb=60/(BPM*(fast?1.15:1))/4;
+    while(next<ac.currentTime+.15){
+      const s=step%16,c=CH[Math.floor(step/16)%4];
+      if(s%4===0)kick(next);
+      hat(next,s%4===2?.09:.03);
+      if(s===0)c.forEach(m=>tone(hz(m),next,spb*15,"triangle",.03));
+      if(s===0||s===8||s===14)tone(hz(c[0]-24),next,spb*(s===14?2:6),"sine",.2);
+      tone(hz(c[ARP[s%8]]+12),next,spb*1.5,"triangle",s%2?.035:.06);
+      next+=spb;step++;
+    }
+  }
+  const level=()=>on&&!muted?VOL*vol/70:0;
+  const fadeTo=(v,d)=>{const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(v,t+d)};
+  return{
+    unlock(){if(init()&&ac.state!=="running")ac.resume()},
+    start(){
+      if(!init())return;gen++;ac.resume();clearInterval(timer);
+      on=true;fast=false;step=0;next=ac.currentTime+.05;fadeTo(level(),.4);sched();timer=setInterval(sched,40);
+    },
+    pause(){if(ac&&on)ac.suspend()},
+    resume(){if(ac&&on)ac.resume()},
+    stop(){
+      if(!ac||!on)return;on=false;fadeTo(0,.6);const g=gen;
+      setTimeout(()=>{if(g===gen){clearInterval(timer);ac.suspend()}},700);
+    },
+    setFast(v){fast=v},
+    get muted(){return muted},
+    get volume(){return vol},
+    setVolume(v){
+      vol=Math.max(0,Math.min(100,Math.round(v)));try{localStorage.setItem("matiz-vol",String(vol))}catch(e){}
+      if(vol>0&&muted){muted=false;try{localStorage.setItem("matiz-mute","0")}catch(e){}}
+      // El contexto está suspendido en pausa: fijar el valor directamente para que suene al reanudar.
+      if(ac){out.gain.cancelScheduledValues(ac.currentTime);out.gain.value=level()}
+    },
+    toggleMute(){muted=!muted;try{localStorage.setItem("matiz-mute",muted?"1":"0")}catch(e){}if(ac)fadeTo(level(),.15);return muted}
+  };
+})();
+const muteBtn=$("#muteBtn");
+const syncMute=()=>{muteBtn.setAttribute("aria-pressed",String(Music.muted));muteBtn.setAttribute("aria-label",Music.muted?"Activar música":"Silenciar música")};
+syncMute();
+const volR=$("#volR"),volV=$("#volV");
+const syncVol=()=>{const v=Music.muted?0:Music.volume;volR.value=v;volV.textContent=v+"%";volR.setAttribute("aria-valuetext",v+"%")};
+syncVol();
+volR.addEventListener("input",()=>{Music.setVolume(+volR.value);volV.textContent=volR.value+"%";volR.setAttribute("aria-valuetext",volR.value+"%");syncMute()});
 
 /* Columnas de muestras, como las tiras Pantone */
 const gcols=$("#gcols"),sws=[];
@@ -293,12 +369,13 @@ function loop(){
   if(!playing||paused)return;
   const n=performance.now();left-=(n-lastT)/1000;lastT=n;
   if(left<=0){left=0;paint();finish();return}
+  Music.setFast(left<=10);
   paint();raf2=requestAnimationFrame(loop);
 }
 function setPause(p){
   if(!playing||paused===p)return;
   paused=p;$("#pause").classList.toggle("show",p);
-  if(p)cancelAnimationFrame(raf2);else{lastT=performance.now();raf2=requestAnimationFrame(loop)}
+  if(p){cancelAnimationFrame(raf2);Music.pause()}else{lastT=performance.now();Music.resume();raf2=requestAnimationFrame(loop)}
 }
 function countdown(cb){
   const cd=$("#cd");let n=3;cd.textContent=n;cd.classList.add("show");
@@ -311,13 +388,14 @@ function begin(){
   score=0;hits=[];misses=[];bag=[];left=DUR;tgt=-1;paint();round();
   endS.classList.remove("show");$("#pause").classList.remove("show");game.classList.add("show");
   setTimeout(()=>wipe.classList.remove("on"),700);
-  countdown(()=>{playing=true;paused=false;lastT=performance.now();raf2=requestAnimationFrame(loop)});
+  Music.unlock();
+  countdown(()=>{playing=true;paused=false;lastT=performance.now();Music.start();raf2=requestAnimationFrame(loop)});
 }
 function goHome(){
-  playing=false;paused=false;cancelAnimationFrame(raf2);
+  playing=false;paused=false;cancelAnimationFrame(raf2);Music.stop();
   game.classList.remove("show");endS.classList.remove("show");wipe.classList.remove("on");body.classList.remove("playing");
 }
-async function finish(){playing=false;game.classList.remove("show");await showEnd(score)}
+async function finish(){playing=false;Music.stop();game.classList.remove("show");await showEnd(score)}
 
 /* ---------- Ranking (compartido con db; si no hay, local) ---------- */
 let dbP=null;
@@ -381,6 +459,8 @@ $("#start").addEventListener("click",begin);
 inp.addEventListener("keydown",e=>{if(e.key==="Enter")begin()});
 
 $("#pauseBtn").addEventListener("click",()=>setPause(true));
+muteBtn.addEventListener("click",()=>{Music.toggleMute();syncMute();syncVol()});
+addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&e.target.tagName!=="INPUT"&&game.classList.contains("show")){Music.toggleMute();syncMute();syncVol()}});
 $("#resume").addEventListener("click",()=>setPause(false));
 $("#quit").addEventListener("click",goHome);
 $("#b1").addEventListener("click",()=>{mode==="end"?begin():endS.classList.remove("show")});
